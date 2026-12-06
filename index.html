@@ -367,7 +367,8 @@ function renderClients() {
   clients.forEach(c => {
     const el = document.createElement("div"); el.className = "client";
     el.innerHTML = '<div class="info"><strong>' + esc(c.name) + '</strong><small>' + esc(prettyPhone(c.phone)) + '</small>' + (c.tag ? '<span class="tagchip">' + esc(c.tag) + '</span>' : '') + '</div>' +
-      '<div style="display:flex;gap:2px"><button data-edit="' + c.id + '" aria-label="Editar cliente">✎</button><button data-del="' + c.id + '" aria-label="Excluir cliente">✕</button></div>';
+      '<div style="display:flex;gap:2px"><button data-sched="' + c.id + '" aria-label="Agendar recontato">📅</button><button data-edit="' + c.id + '" aria-label="Editar cliente">✎</button><button data-del="' + c.id + '" aria-label="Excluir cliente">✕</button></div>';
+    el.querySelector("[data-sched]").addEventListener("click", () => openTaskSheet(c.id));
     el.querySelector("[data-edit]").addEventListener("click", () => {
       const n = prompt("Nome:", c.name); if (n === null) return;
       const p = prompt("WhatsApp:", c.phone); if (p === null) return;
@@ -388,9 +389,11 @@ $("#clientForm").addEventListener("submit", e => {
   e.preventDefault();
   const name = $("#cName").value.trim(), phone = $("#cPhone").value.trim(), tag = $("#cTag").value.trim();
   if (!name || !digits(phone)) return;
-  const clients = store.clients; clients.push({ id: uid(), name: name, phone: phone, tag: tag });
+  const newId = uid();
+  const clients = store.clients; clients.push({ id: newId, name: name, phone: phone, tag: tag });
   store.clients = clients; $("#cName").value = ""; $("#cPhone").value = ""; $("#cTag").value = "";
-  renderClients(); alert("Cliente cadastrado!");
+  renderClients();
+  if (confirm("Cliente cadastrado! Agendar um recontato agora?")) openTaskSheet(newId); else alert("Cliente cadastrado!");
 });
 
 /* ---------- acervo de mensagens ---------- */
@@ -506,7 +509,7 @@ $("#saveRecBtn").addEventListener("click", async () => {
 
 /* ---------- modal novo recontato ---------- */
 const sheet = $("#taskSheet");
-async function openTaskSheet() {
+async function openTaskSheet(preselectId) {
   const clients = store.clients;
   if (!clients.length) { alert("Cadastre um cliente primeiro (aba Clientes)."); switchTab("clientes"); return; }
   const sel = $("#tClient");
@@ -524,7 +527,10 @@ async function openTaskSheet() {
   const now = new Date();
   $("#tDate").value = dayKey(now);
   $("#tTime").value = "14:00";
-  $("#tMsg").value = fillTemplate(store.tpl, clients[0].name);
+  const chosenId = (preselectId && clients.some(function (c) { return c.id === preselectId; })) ? preselectId : clients[0].id;
+  sel.value = chosenId;
+  const chosen = clients.find(function (c) { return c.id === chosenId; }) || clients[0];
+  $("#tMsg").value = fillTemplate(store.tpl, chosen.name);
   sheet.classList.add("open");
 }
 $("#newTaskBtn").addEventListener("click", openTaskSheet);
