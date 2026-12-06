@@ -83,9 +83,22 @@
   .audio-item .acts button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
   .audio-item .del{color:var(--red)}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+html{background:#0A1B24}
+body{background:transparent}
+.bgwrap{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg-slide{position:absolute;inset:0;background-position:center 42%;background-size:cover;opacity:0;animation:bgfade 45s infinite}
+.bg-slide:nth-child(1){animation-delay:0s}.bg-slide:nth-child(2){animation-delay:9s}.bg-slide:nth-child(3){animation-delay:18s}.bg-slide:nth-child(4){animation-delay:27s}.bg-slide:nth-child(5){animation-delay:36s}
+@keyframes bgfade{0%{opacity:0}2%{opacity:1}18%{opacity:1}20%{opacity:0}100%{opacity:0}}
+.bg-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,22,30,.5),rgba(8,22,30,.68))}
+.foot-qr-block{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px 10px;margin-top:18px}
+#footQr{width:92px;height:92px;display:grid;place-items:center;background:#fff}
+#footQr img,#footQr canvas{width:92px!important;height:92px!important}
+.foot-qr-label{font-size:12.5px;font-weight:600;line-height:1.35}
+.foot-qr-label small{display:block;font-weight:500;color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
+<div class="bgwrap" aria-hidden="true"><div class="bg-slide" style="background-image:url('joao-pessoa.jpg')"></div><div class="bg-slide" style="background-image:url('tambau.jpg')"></div><div class="bg-slide" style="background-image:url('farol.jpg')"></div><div class="bg-slide" style="background-image:url('bessa.jpg')"></div><div class="bg-slide" style="background-image:url('penha.jpg')"></div><div class="bg-veil"></div></div>
 <header>
   <img class="avatar" src="foto-corretor.jpg" alt="Elton Batista">
   <div class="brand"><strong>Secretária Elton</strong><small>Recontatos de clientes</small></div>
@@ -178,6 +191,7 @@
       <button class="btn-ghost btn-danger" id="clearBtn">Apagar todos os dados</button>
     </div>
   </section>
+<div class="foot-qr-block"><span id="footQr" aria-hidden="true"></span><span class="foot-qr-label">Abrir em outro aparelho<small>aponte a câmera no QR</small></span></div>
 </main>
 
 <div class="sheet" id="taskSheet">
@@ -204,6 +218,7 @@
   </div>
 </div>
 
+<script src='qrcode.min.js'></script>
 <script>
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
@@ -607,6 +622,8 @@ function download(filename, text, mime) {
 }
 
 /* init */
+const PUBLIC_URL = "https://elton827.github.io/secretaria-elton/";
+try { new QRCode(document.getElementById("footQr"), { text: PUBLIC_URL, width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
 switchTab("agenda");
 </script>
 </body>
