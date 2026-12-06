@@ -367,7 +367,16 @@ function renderClients() {
   clients.forEach(c => {
     const el = document.createElement("div"); el.className = "client";
     el.innerHTML = '<div class="info"><strong>' + esc(c.name) + '</strong><small>' + esc(prettyPhone(c.phone)) + '</small>' + (c.tag ? '<span class="tagchip">' + esc(c.tag) + '</span>' : '') + '</div>' +
-      '<button data-del="' + c.id + '" aria-label="Excluir cliente">✕</button>';
+      '<div style="display:flex;gap:2px"><button data-edit="' + c.id + '" aria-label="Editar cliente">✎</button><button data-del="' + c.id + '" aria-label="Excluir cliente">✕</button></div>';
+    el.querySelector("[data-edit]").addEventListener("click", () => {
+      const n = prompt("Nome:", c.name); if (n === null) return;
+      const p = prompt("WhatsApp:", c.phone); if (p === null) return;
+      const tg = prompt("Etiqueta (ex.: Quente, Financiamento):", c.tag || ""); if (tg === null) return;
+      const list = store.clients;
+      const idx = list.findIndex(x => x.id === c.id);
+      if (idx >= 0) { list[idx].name = n.trim() || c.name; list[idx].phone = p.trim() || c.phone; list[idx].tag = tg.trim(); store.clients = list; }
+      renderClients();
+    });
     el.querySelector("[data-del]").addEventListener("click", () => {
       if (!confirm("Excluir " + c.name + "? Os recontatos continuam na agenda.")) return;
       store.clients = store.clients.filter(x => x.id !== c.id); renderClients();
@@ -548,7 +557,8 @@ $("#taskForm").addEventListener("submit", e => {
   sheet.classList.remove("open");
   switchTab("agenda");
   var saved = tasks[tasks.length - 1];
-  if (confirm("Baixar o lembrete no Calendário do iPhone?")) download("lembrete-" + saved.id + ".ics", buildIcs([saved]), "text/calendar");
+  download("lembrete-" + saved.id + ".ics", buildIcs([saved]), "text/calendar");
+  setTimeout(function () { alert("Lembrete baixado! Abra o arquivo e toque em \"Adicionar ao Calendário\". O alarme tocará no dia e hora marcados com o cliente e o motivo."); }, 500);
 });
 
 /* ---------- modelo e backup ---------- */
