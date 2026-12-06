@@ -618,13 +618,15 @@ function buildIcs(list) {
     lines.push("DTSTAMP:" + stamp);
     lines.push("DTSTART:" + icsWhen(t.due));
     lines.push("DURATION:PT15M");
+    lines.push("PRIORITY:1");
+    lines.push("TRANSP:OPAQUE");
     lines.push(fold("SUMMARY:" + icsEsc(summary)));
     lines.push(fold("DESCRIPTION:" + icsEsc((t.motivo ? "Motivo: " + t.motivo + "\n" : "") + (t.audioName ? "Áudio: " + t.audioName + "\n" : "") + msg)));
     if (msg) lines.push(fold("URL:" + url));
     lines.push("BEGIN:VALARM");
-    lines.push("TRIGGER:-PT1M");
+    lines.push("TRIGGER:-PT0M");
     lines.push("ACTION:DISPLAY");
-    lines.push(fold("DESCRIPTION:" + icsEsc(summary)));
+    lines.push(fold("DESCRIPTION:" + icsEsc("LIGAR AGORA — " + summary + " | Abra o WhatsApp: " + url)));
     lines.push("END:VALARM");
     lines.push("END:VEVENT");
   });
