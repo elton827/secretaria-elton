@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secretária — Recontatos</title>
+<meta name="theme-color" content="#102A38">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Secretária">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F1EA; --surface:#fff; --ink:#12232E; --ink-2:#3C4C55; --muted:#6E7B82;
+    --line:#E4DCCF; --gold:#B08C4F; --gold-2:#8F6F3C; --navy:#102A38;
+    --red:#B3403A; --green:#1FA855; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(245,241,234,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .avatar{width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:inset 0 0 0 1px rgba(198,161,91,.5)}
+  .brand strong{display:block;font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:600}
+  .brand small{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  nav{display:flex;gap:6px;padding:10px 16px 0;max-width:640px;margin:0 auto}
+  .tab{flex:1;padding:9px 6px;border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
+  .tab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  main{max-width:640px;margin:0 auto;padding:16px 16px 80px}
+  .stats{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
+  .stat{flex:1;min-width:96px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .stat b{display:block;font-family:Fraunces,Georgia,serif;font-size:22px}
+  .stat span{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+  .stat.late b{color:var(--red)}
+  .primary{width:100%;padding:14px;border:0;border-radius:14px;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;margin-bottom:16px}
+  h2.sec{font-family:Fraunces,Georgia,serif;font-size:19px;margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+  h2.sec .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
+  .empty{color:var(--muted);font-size:13.5px;padding:14px;background:#fff;border:1px dashed var(--line);border-radius:14px;text-align:center}
+  .task{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(18,35,46,.04)}
+  .task.overdue{border-left:5px solid var(--red)}
+  .t-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .t-top strong{font-size:15.5px}
+  .when{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .task.overdue .when{color:var(--red)}
+  .motivo{font-size:12px;color:var(--gold-2);font-weight:600;margin-top:3px}
+  .phone{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+  .msg{font-size:13px;color:var(--ink-2);line-height:1.45;margin:6px 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .audio-chip{display:flex;align-items:center;gap:6px;background:#F7F2E8;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:0 0 8px;font-size:12px;font-weight:600;color:var(--ink-2)}
+  .audio-chip button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+  .t-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .t-actions a,.t-actions button{flex:1;min-width:64px;text-align:center;padding:9px 8px;border-radius:10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .t-actions a.wa{background:var(--green);border-color:var(--green);color:#fff;flex:1.4}
+  .t-actions .del{flex:0 0 38px;color:var(--red);border-color:#E7CFCB}
+  form.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
+  textarea{min-height:84px;resize:vertical}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .btn-ghost{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer;margin-top:8px}
+  .btn-gold{border-color:var(--gold);color:var(--gold-2);background:#FBF5EA}
+  .btn-danger{border-color:#E7CFCB;color:var(--red)}
+  .hint{font-size:12px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+  .sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(9,20,27,.55);backdrop-filter:blur(4px)}
+  .sheet.open{display:grid;place-items:end center}
+  .sheet-in{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+  .sheet-in h3{font-family:Fraunces,Georgia,serif;font-size:22px;margin:0 0 6px}
+  .sheet-close{float:right;border:0;background:#fff;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:16px}
+  .client{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .client .info{min-width:0}.client strong{font-size:14px}.client small{display:block;color:var(--muted);font-size:12px}
+  .client button{border:0;background:none;color:var(--red);font-size:16px;cursor:pointer;padding:6px}
+  .msgitem{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .msgitem header{display:flex;justify-content:space-between;gap:8px;padding:0;background:none;border:0;position:static}
+  .msgitem strong{font-size:13.5px}
+  .msgitem p{margin:4px 0 8px;font-size:12.5px;color:var(--ink-2);line-height:1.45;max-height:3.2em;overflow:hidden}
+  .msgitem button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--red)}
+  .audio-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .audio-item strong{font-size:13.5px;display:block;margin-bottom:6px}
+  .audio-item audio{width:100%;margin:4px 0}
+  .audio-item .acts{display:flex;gap:6px}
+  .audio-item .acts button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+  .audio-item .del{color:var(--red)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <img class="avatar" src="foto-corretor.jpg" alt="Elton Batista">
+  <div class="brand"><strong>Secretária Elton</strong><small>Recontatos de clientes</small></div>
+</header>
+
+<nav>
+  <button class="tab on" data-tab="agenda">Agenda</button>
+  <button class="tab" data-tab="clientes">Clientes</button>
+  <button class="tab" data-tab="mensagens">Acervo</button>
+  <button class="tab" data-tab="config">Ajustes</button>
+</nav>
+
+<main>
+  <section id="tab-agenda">
+    <div class="stats">
+      <div class="stat"><b id="stHoje">0</b><span>Hoje</span></div>
+      <div class="stat late"><b id="stAtrasados">0</b><span>Atrasados</span></div>
+      <div class="stat"><b id="stProximos">0</b><span>Próximos</span></div>
+    </div>
+    <button class="primary" id="newTaskBtn">+ Novo recontato</button>
+    <div id="taskLists"></div>
+  </section>
+
+  <section id="tab-clientes" hidden>
+    <form class="card" id="clientForm">
+      <h2 class="sec" style="margin-top:0"><span class="dot"></span>Novo cliente</h2>
+      <label for="cName">Nome</label>
+      <input id="cName" required placeholder="Ex.: Maria Silva" autocomplete="off">
+      <label for="cPhone">WhatsApp (com DDD)</label>
+      <input id="cPhone" required inputmode="tel" placeholder="(83) 99999-9999" autocomplete="off">
+      <button class="btn-ghost btn-gold" style="margin-top:14px" type="submit">Adicionar cliente</button>
+    </form>
+    <h2 class="sec"><span class="dot"></span>Meus clientes</h2>
+    <div id="clientList"></div>
+  </section>
+
+  <section id="tab-mensagens" hidden>
+    <form class="card" id="msgForm">
+      <h2 class="sec" style="margin-top:0"><span class="dot"></span>Mensagem escrita</h2>
+      <label for="mTitle">Título</label>
+      <input id="mTitle" required placeholder="Ex.: Retomada de proposta">
+      <label for="mText">Mensagem</label>
+      <textarea id="mText" required placeholder="Use {nome} para o primeiro nome do cliente"></textarea>
+      <button class="btn-ghost btn-gold" style="margin-top:12px" type="submit">Salvar mensagem</button>
+    </form>
+
+    <h2 class="sec"><span class="dot"></span>Acervo de mensagens</h2>
+    <div id="msgList"></div>
+
+    <div class="card" style="margin-top:18px">
+      <h2 class="sec" style="margin-top:0"><span class="dot"></span>Gravar áudio</h2>
+      <p class="hint">O microfone só funciona com o app publicado em <strong>https</strong> (ex.: Netlify) e com permissão do Safari.</p>
+      <label for="aName">Nome do áudio</label>
+      <input id="aName" placeholder="Ex.: Áudio 1 — retomada de proposta">
+      <div class="row" style="margin-top:12px">
+        <button class="btn-ghost" id="recBtn" type="button">● Gravar</button>
+        <button class="btn-ghost" id="stopBtn" type="button" disabled>■ Parar</button>
+      </div>
+      <p class="hint" id="recStatus">Pronto para gravar.</p>
+      <div id="recPreview" hidden>
+        <audio id="recAudio" controls style="width:100%;margin-top:8px"></audio>
+        <button class="btn-ghost btn-gold" id="saveRecBtn" type="button">Salvar áudio no acervo</button>
+      </div>
+    </div>
+
+    <h2 class="sec"><span class="dot"></span>Meus áudios</h2>
+    <div id="audioList"></div>
+  </section>
+
+  <section id="tab-config" hidden>
+    <form class="card" id="tplForm">
+      <h2 class="sec" style="margin-top:0"><span class="dot"></span>Modelo padrão</h2>
+      <p class="hint">Use <strong>{nome}</strong> para o primeiro nome do cliente.</p>
+      <textarea id="tplText"></textarea>
+      <button class="btn-ghost btn-gold" style="margin-top:10px" type="submit">Salvar modelo</button>
+    </form>
+    <div class="card">
+      <h2 class="sec" style="margin-top:0"><span class="dot"></span>Notificações no iPhone</h2>
+      <p class="hint">Baixe a agenda (.ics) e adicione ao <strong>Calendário</strong>. Cada recontato vira um evento com
+      alarme no horário, mostrando <strong>cliente e motivo</strong>. O link do evento abre o WhatsApp com a mensagem escrita.</p>
+      <button class="btn-ghost btn-gold" id="icsBtn">Baixar agenda (.ics)</button>
+    </div>
+    <div class="card">
+      <h2 class="sec" style="margin-top:0"><span class="dot"></span>Backup e dados</h2>
+      <p class="hint">Clientes, recontatos e mensagens ficam neste iPhone. Os áudios gravados ficam salvos no aparelho (não entram no backup).</p>
+      <button class="btn-ghost" id="exportBtn">Exportar backup (.json)</button>
+      <label class="btn-ghost" style="display:block;text-align:center;cursor:pointer">Importar backup
+        <input id="importFile" type="file" accept="application/json" hidden>
+      </label>
+      <button class="btn-ghost btn-danger" id="clearBtn">Apagar todos os dados</button>
+    </div>
+  </section>
+</main>
+
+<div class="sheet" id="taskSheet">
+  <div class="sheet-in">
+    <button class="sheet-close" id="sheetClose">✕</button>
+    <h3>Novo recontato</h3>
+    <form id="taskForm">
+      <label for="tClient">Cliente</label>
+      <select id="tClient" required></select>
+      <div class="row">
+        <div><label for="tDate">Data</label><input id="tDate" type="date" required></div>
+        <div><label for="tTime">Hora</label><input id="tTime" type="time" required></div>
+      </div>
+      <label for="tMotivo">Motivo do recontato</label>
+      <input id="tMotivo" placeholder="Ex.: retomar proposta / cliente não respondeu">
+      <label for="tMsgPick">Mensagem do acervo</label>
+      <select id="tMsgPick"></select>
+      <label for="tAudio">Áudio do acervo</label>
+      <select id="tAudio"></select>
+      <label for="tMsg">Mensagem (editável)</label>
+      <textarea id="tMsg"></textarea>
+      <button class="btn-ghost btn-gold" style="margin-top:14px" type="submit">Agendar recontato</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 10);
+const DEFAULT_TPL = "Olá, {nome}! Tudo bem? Passando para saber se você teve a chance de ver as informações que te enviei. Fico à disposição para tirar dúvidas. — Elton Batista, CRECI-PB 14349";
+
+const store = {
+  get clients() { try { return JSON.parse(localStorage.getItem("sec_clients") || "[]"); } catch (e) { return []; } },
+  set clients(v) { localStorage.setItem("sec_clients", JSON.stringify(v)); },
+  get tasks() { try { return JSON.parse(localStorage.getItem("sec_tasks") || "[]"); } catch (e) { return []; } },
+  set tasks(v) { localStorage.setItem("sec_tasks", JSON.stringify(v)); },
+  get msgs() { try { return JSON.parse(localStorage.getItem("sec_msgs") || "[]"); } catch (e) { return []; } },
+  set msgs(v) { localStorage.setItem("sec_msgs", JSON.stringify(v)); },
+  get tpl() { return localStorage.getItem("sec_tpl") || DEFAULT_TPL; },
+  set tpl(v) { localStorage.setItem("sec_tpl", v); }
+};
+
+/* IndexedDB para áudios */
+function dbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("secretaria-db", 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("audios")) r.result.createObjectStore("audios", { keyPath: "id" }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function dbAll() { return dbOpen().then(db => new Promise((res, rej) => { const q = db.transaction("audios").objectStore("audios").getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); })); }
+function dbGet(id) { return dbOpen().then(db => new Promise((res, rej) => { const q = db.transaction("audios").objectStore("audios").get(id); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); })); }
+function dbPut(item) { return dbOpen().then(db => new Promise((res, rej) => { const t = db.transaction("audios", "readwrite"); t.objectStore("audios").put(item); t.oncomplete = () => res(); t.onerror = () => rej(t.error); })); }
+function dbDel(id) { return dbOpen().then(db => new Promise((res, rej) => { const t = db.transaction("audios", "readwrite"); t.objectStore("audios").delete(id); t.oncomplete = () => res(); t.onerror = () => rej(t.error); })); }
+
+/* utilitários */
+function digits(p) { return (p || "").replace(/\D/g, ""); }
+function waPhone(p) { let d = digits(p); if (!d) return ""; if (d.length <= 11) d = "55" + d; return d; }
+function prettyPhone(p) {
+  let d = digits(p);
+  if (d.startsWith("55") && d.length > 11) d = d.slice(2);
+  if (d.length === 11) return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
+  if (d.length === 10) return "(" + d.slice(0, 2) + ") " + d.slice(2, 6) + "-" + d.slice(6);
+  return p;
+}
+function firstName(n) { return (n || "").trim().split(/\s+/)[0] || ""; }
+function fillTemplate(t, name) { return (t || "").split("{nome}").join(firstName(name)); }
+function waLink(phone, msg) { return "https://wa.me/" + waPhone(phone) + "?text=" + encodeURIComponent(msg || ""); }
+function fmtWhen(s) { const d = new Date(s); const p = n => String(n).padStart(2, "0"); return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
+function dayKey(d) { const p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+function localIso(d) { const p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); }
+function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+/* abas */
+function switchTab(name) {
+  $$(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  ["agenda", "clientes", "mensagens", "config"].forEach(t => $("#tab-" + t).hidden = t !== name);
+  if (name === "agenda") renderAgenda();
+  if (name === "clientes") renderClients();
+  if (name === "mensagens") { renderMsgs(); renderAudios(); }
+  if (name === "config") $("#tplText").value = store.tpl;
+}
+$$(".tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+/* ---------- agenda ---------- */
+function renderAgenda() {
+  const now = new Date();
+  const tasks = store.tasks.slice().sort((a, b) => new Date(a.due) - new Date(b.due));
+  const pending = tasks.filter(t => t.status !== "done");
+  const today = pending.filter(t => dayKey(new Date(t.due)) === dayKey(now));
+  const late = pending.filter(t => new Date(t.due) < now && dayKey(new Date(t.due)) !== dayKey(now));
+  const upcoming = pending.filter(t => new Date(t.due) > now && dayKey(new Date(t.due)) !== dayKey(now));
+  const done = tasks.filter(t => t.status === "done").slice(-20).reverse();
+  $("#stHoje").textContent = today.length;
+  $("#stAtrasados").textContent = late.length;
+  $("#stProximos").textContent = upcoming.length;
+  const wrap = $("#taskLists"); wrap.innerHTML = "";
+  const group = (title, arr, cls) => {
+    if (!arr.length) return;
+    const h = document.createElement("h2"); h.className = "sec";
+    h.innerHTML = '<span class="dot"></span>' + title; wrap.appendChild(h);
+    arr.forEach(t => wrap.appendChild(taskCard(t, cls)));
+  };
+  group("Atrasados", late, "overdue");
+  group("Hoje", today, "today");
+  group("Próximos", upcoming, "");
+  if (!pending.length) {
+    const e = document.createElement("div"); e.className = "empty";
+    e.textContent = store.clients.length ? "Nenhum recontato agendado. Toque em “+ Novo recontato”." : "Comece cadastrando um cliente na aba Clientes.";
+    wrap.appendChild(e);
+  }
+  group("Concluídos", done, "done");
+}
+
+function taskCard(t, cls) {
+  const el = document.createElement("div");
+  el.className = "task " + (cls || "");
+  const msg = fillTemplate(t.message || "", t.name);
+  const audioChip = t.audioId
+    ? '<div class="audio-chip">🎙 ' + esc(t.audioName || "Áudio") +
+      ' <button data-a="play">Ouvir</button><button data-a="share">Compartilhar</button></div>'
+    : "";
+  el.innerHTML =
+    '<div class="t-top"><strong>' + esc(t.name) + '</strong><span class="when">' + fmtWhen(t.due) + '</span></div>' +
+    (t.motivo ? '<div class="motivo">Motivo: ' + esc(t.motivo) + '</div>' : "") +
+    '<div class="phone">' + esc(prettyPhone(t.phone)) + '</div>' +
+    audioChip +
+    (msg ? '<p class="msg">' + esc(msg) + '</p>' : "") +
+    '<div class="t-actions">' +
+      '<a class="wa" target="_blank" rel="noopener" href="' + waLink(t.phone, msg) + '">WhatsApp</a>' +
+      (t.status === "done" ? "" : '<button data-a="done">Feito</button><button data-a="d1">+1 dia</button><button data-a="d3">+3 dias</button>') +
+      '<button class="del" data-a="del" aria-label="Excluir">✕</button>' +
+    '</div>';
+  el.addEventListener("click", async e => {
+    const btn = e.target.closest("[data-a]"); if (!btn) return;
+    const a = btn.dataset.a;
+    const tasks = store.tasks;
+    const i = tasks.findIndex(x => x.id === t.id);
+    if (a === "play" || a === "share") {
+      const rec = await dbGet(t.audioId);
+      if (!rec) { alert("Áudio não encontrado neste aparelho."); return; }
+      if (a === "play") playBlob(rec.blob);
+      else shareAudio(rec);
+      return;
+    }
+    if (i < 0) return;
+    if (a === "del") {
+      if (confirm("Excluir este recontato?")) { tasks.splice(i, 1); store.tasks = tasks; renderAgenda(); }
+    } else if (a === "done") {
+      tasks[i].status = "done"; tasks[i].doneAt = new Date().toISOString();
+      store.tasks = tasks; renderAgenda();
+    } else if (a === "d1" || a === "d3") {
+      const d = new Date(tasks[i].due);
+      d.setDate(d.getDate() + (a === "d1" ? 1 : 3));
+      tasks[i].due = localIso(d); tasks[i].status = "pending";
+      store.tasks = tasks; renderAgenda();
+    }
+  });
+  return el;
+}
+
+/* ---------- clientes ---------- */
+function renderClients() {
+  const list = $("#clientList"); const clients = store.clients; list.innerHTML = "";
+  if (!clients.length) { list.innerHTML = '<div class="empty">Nenhum cliente cadastrado ainda.</div>'; return; }
+  clients.forEach(c => {
+    const el = document.createElement("div"); el.className = "client";
+    el.innerHTML = '<div class="info"><strong>' + esc(c.name) + '</strong><small>' + esc(prettyPhone(c.phone)) + '</small></div>' +
+      '<button data-del="' + c.id + '" aria-label="Excluir cliente">✕</button>';
+    el.querySelector("[data-del]").addEventListener("click", () => {
+      if (!confirm("Excluir " + c.name + "? Os recontatos continuam na agenda.")) return;
+      store.clients = store.clients.filter(x => x.id !== c.id); renderClients();
+    });
+    list.appendChild(el);
+  });
+}
+$("#clientForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#cName").value.trim(), phone = $("#cPhone").value.trim();
+  if (!name || !digits(phone)) return;
+  const clients = store.clients; clients.push({ id: uid(), name: name, phone: phone });
+  store.clients = clients; $("#cName").value = ""; $("#cPhone").value = "";
+  renderClients(); alert("Cliente cadastrado!");
+});
+
+/* ---------- acervo de mensagens ---------- */
+function renderMsgs() {
+  const list = $("#msgList"); const msgs = store.msgs; list.innerHTML = "";
+  if (!msgs.length) { list.innerHTML = '<div class="empty">Nenhuma mensagem salva ainda.</div>'; return; }
+  msgs.forEach(m => {
+    const el = document.createElement("div"); el.className = "msgitem";
+    el.innerHTML = '<header><strong>' + esc(m.title) + '</strong></header><p>' + esc(m.text) + '</p>' +
+      '<button data-del="' + m.id + '">Excluir</button>';
+    el.querySelector("[data-del]").addEventListener("click", () => {
+      if (!confirm("Excluir esta mensagem?")) return;
+      store.msgs = store.msgs.filter(x => x.id !== m.id); renderMsgs();
+    });
+    list.appendChild(el);
+  });
+}
+$("#msgForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const title = $("#mTitle").value.trim(), text = $("#mText").value.trim();
+  if (!title || !text) return;
+  const msgs = store.msgs; msgs.push({ id: uid(), title: title, text: text }); store.msgs = msgs;
+  $("#mTitle").value = ""; $("#mText").value = "";
+  renderMsgs(); alert("Mensagem salva!");
+});
+
+/* ---------- gravação e áudios ---------- */
+let audios = [];
+let mediaRec = null, recChunks = [], recBlob = null, recUrl = null;
+
+function renderAudios() {
+  return dbAll().then(items => {
+    audios = items;
+    const list = $("#audioList"); list.innerHTML = "";
+    if (!items.length) { list.innerHTML = '<div class="empty">Nenhum áudio gravado ainda.</div>'; return; }
+    items.sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+    items.forEach(a => {
+      const el = document.createElement("div"); el.className = "audio-item";
+      const url = URL.createObjectURL(a.blob);
+      el.innerHTML = '<strong>' + esc(a.name) + '</strong>' +
+        '<audio controls src="' + url + '"></audio>' +
+        '<div class="acts"><button data-act="share">Compartilhar</button><button class="del" data-act="del">Excluir</button></div>';
+      el.querySelector('[data-act="share"]').addEventListener("click", () => shareAudio(a));
+      el.querySelector('[data-act="del"]').addEventListener("click", async () => {
+        if (!confirm("Excluir o áudio “" + a.name + "”?")) return;
+        await dbDel(a.id); renderAudios();
+      });
+      list.appendChild(el);
+    });
+  }).catch(() => { $("#audioList").innerHTML = '<div class="empty">Não foi possível carregar os áudios.</div>'; });
+}
+
+function playBlob(blob) {
+  const url = URL.createObjectURL(blob);
+  const audio = new Audio(url);
+  audio.play().catch(() => alert("Não foi possível reproduzir."));
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+}
+async function shareAudio(a) {
+  const ext = (a.type || "").includes("mp4") ? "m4a" : ((a.type || "").includes("webm") ? "webm" : "audio");
+  const fname = (a.name || "audio").replace(/[^\w\-]+/g, "-") + "." + ext;
+  try {
+    const file = new File([a.blob], fname, { type: a.type || "audio/mpeg" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: a.name || "Áudio" });
+      return;
+    }
+  } catch (e) {}
+  const url = URL.createObjectURL(a.blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = fname; document.body.appendChild(link); link.click();
+  setTimeout(() => { URL.revokeObjectURL(url); link.remove(); }, 800);
+  alert("Áudio baixado. Procure em Arquivos e compartilhe no WhatsApp.");
+}
+
+$("#recBtn").addEventListener("click", async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
+    const mime = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+    mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    recChunks = [];
+    mediaRec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+    mediaRec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      recBlob = new Blob(recChunks, { type: mediaRec.mimeType || "audio/webm" });
+      if (recUrl) URL.revokeObjectURL(recUrl);
+      recUrl = URL.createObjectURL(recBlob);
+      $("#recAudio").src = recUrl;
+      $("#recPreview").hidden = false;
+      $("#recStatus").textContent = "Gravação concluída. Ouça e salve.";
+      $("#recBtn").disabled = false; $("#stopBtn").disabled = true;
+    };
+    mediaRec.start();
+    $("#recBtn").disabled = true; $("#stopBtn").disabled = false;
+    $("#recStatus").textContent = "Gravando… toque em Parar ao terminar.";
+  } catch (e) {
+    alert("Não foi possível acessar o microfone. Abra o app pelo link https publicado (Netlify) e permita o microfone no Safari.");
+  }
+});
+$("#stopBtn").addEventListener("click", () => { if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop(); });
+$("#saveRecBtn").addEventListener("click", async () => {
+  if (!recBlob) return;
+  let name = $("#aName").value.trim();
+  if (!name) name = "Áudio " + (audios.length + 1);
+  const item = { id: uid(), name: name, type: recBlob.type, blob: recBlob, createdAt: new Date().toISOString() };
+  await dbPut(item);
+  $("#aName").value = ""; recBlob = null; $("#recPreview").hidden = true;
+  $("#recStatus").textContent = "Áudio salvo no acervo.";
+  renderAudios();
+  alert("Áudio salvo!");
+});
+
+/* ---------- modal novo recontato ---------- */
+const sheet = $("#taskSheet");
+async function openTaskSheet() {
+  const clients = store.clients;
+  if (!clients.length) { alert("Cadastre um cliente primeiro (aba Clientes)."); switchTab("clientes"); return; }
+  const sel = $("#tClient");
+  sel.innerHTML = clients.map(c => '<option value="' + c.id + '">' + esc(c.name) + " — " + esc(prettyPhone(c.phone)) + "</option>").join("");
+  const msgPick = $("#tMsgPick");
+  const msgs = store.msgs;
+  msgPick.innerHTML = '<option value="">— modelo padrão —</option>' +
+    msgs.map(m => '<option value="' + m.id + '">' + esc(m.title) + "</option>").join("");
+  let audioSel = "— nenhum áudio —";
+  try { await renderAudios(); } catch (e) {}
+  const audioPick = $("#tAudio");
+  audioPick.innerHTML = '<option value="">— nenhum áudio —</option>' +
+    audios.map(a => '<option value="' + a.id + '">' + esc(a.name) + "</option>").join("");
+  $("#tMotivo").value = "";
+  const now = new Date();
+  $("#tDate").value = dayKey(now);
+  $("#tTime").value = "14:00";
+  $("#tMsg").value = fillTemplate(store.tpl, clients[0].name);
+  sheet.classList.add("open");
+}
+$("#newTaskBtn").addEventListener("click", openTaskSheet);
+$("#sheetClose").addEventListener("click", () => sheet.classList.remove("open"));
+sheet.addEventListener("click", e => { if (e.target === sheet) sheet.classList.remove("open"); });
+$("#tClient").addEventListener("change", () => {
+  const c = store.clients.find(x => x.id === $("#tClient").value);
+  if (c) $("#tMsg").value = fillTemplate(store.tpl, c.name);
+});
+$("#tMsgPick").addEventListener("change", () => {
+  const m = store.msgs.find(x => x.id === $("#tMsgPick").value);
+  const c = store.clients.find(x => x.id === $("#tClient").value);
+  if (m) $("#tMsg").value = fillTemplate(m.text, c ? c.name : "");
+});
+$("#taskForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const c = store.clients.find(x => x.id === $("#tClient").value);
+  if (!c) return;
+  const audioId = $("#tAudio").value || "";
+  const audioName = audioId ? (audios.find(a => a.id === audioId) || {}).name || "" : "";
+  const date = $("#tDate").value, time = $("#tTime").value || "14:00";
+  const tasks = store.tasks;
+  tasks.push({
+    id: uid(), clientId: c.id, name: c.name, phone: c.phone,
+    motivo: $("#tMotivo").value.trim(), message: $("#tMsg").value.trim(),
+    audioId: audioId, audioName: audioName,
+    due: date + "T" + time, status: "pending", createdAt: new Date().toISOString()
+  });
+  store.tasks = tasks;
+  sheet.classList.remove("open");
+  switchTab("agenda");
+});
+
+/* ---------- modelo e backup ---------- */
+$("#tplForm").addEventListener("submit", e => {
+  e.preventDefault();
+  store.tpl = $("#tplText").value.trim() || DEFAULT_TPL;
+  alert("Modelo salvo!");
+});
+$("#exportBtn").addEventListener("click", () => {
+  const data = { clients: store.clients, tasks: store.tasks, msgs: store.msgs, tpl: store.tpl, exportedAt: new Date().toISOString() };
+  download("secretaria-backup-" + dayKey(new Date()) + ".json", JSON.stringify(data, null, 2), "application/json");
+});
+$("#importFile").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (Array.isArray(data.clients) && Array.isArray(data.tasks)) {
+        store.clients = data.clients;
+        store.tasks = data.tasks;
+        if (Array.isArray(data.msgs)) store.msgs = data.msgs;
+        if (typeof data.tpl === "string" && data.tpl) store.tpl = data.tpl;
+        alert("Backup importado!"); switchTab("agenda");
+      } else alert("Arquivo inválido.");
+    } catch (err) { alert("Arquivo inválido."); }
+  };
+  r.readAsText(f);
+});
+$("#clearBtn").addEventListener("click", async () => {
+  if (!confirm("Apagar TODOS os clientes, recontatos, mensagens e áudios?")) return;
+  localStorage.removeItem("sec_clients"); localStorage.removeItem("sec_tasks"); localStorage.removeItem("sec_msgs");
+  try { await dbOpen().then(db => new Promise((res, rej) => { const t = db.transaction("audios", "readwrite"); t.objectStore("audios").clear(); t.oncomplete = res; t.onerror = () => rej(t.error); })); } catch (e) {}
+  alert("Dados apagados."); renderAgenda(); renderClients(); renderMsgs(); renderAudios();
+});
+
+/* ---------- calendário (.ics) ---------- */
+function fold(line) { let out = ""; while (line.length > 73) { out += line.slice(0, 73) + "\r\n "; line = line.slice(73); } return out + line; }
+function icsEsc(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
+function icsWhen(local) { return local.replace(/[-:]/g, "") + "00"; }
+function buildIcs() {
+  const pend = store.tasks.filter(t => t.status !== "done");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Secretaria Elton//PT-BR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Recontatos Elton"];
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  pend.forEach(t => {
+    const msg = fillTemplate(t.message || "", t.name);
+    const url = waLink(t.phone, msg);
+    const summary = "Recontato — " + t.name + (t.motivo ? " · " + t.motivo : "");
+    lines.push("BEGIN:VEVENT");
+    lines.push("UID:" + t.id + "@secretaria");
+    lines.push("DTSTAMP:" + stamp);
+    lines.push("DTSTART:" + icsWhen(t.due));
+    lines.push("DURATION:PT15M");
+    lines.push(fold("SUMMARY:" + icsEsc(summary)));
+    lines.push(fold("DESCRIPTION:" + icsEsc((t.motivo ? "Motivo: " + t.motivo + "\n" : "") + (t.audioName ? "Áudio: " + t.audioName + "\n" : "") + msg)));
+    if (msg) lines.push(fold("URL:" + url));
+    lines.push("BEGIN:VALARM");
+    lines.push("TRIGGER:-PT1M");
+    lines.push("ACTION:DISPLAY");
+    lines.push(fold("DESCRIPTION:" + icsEsc(summary)));
+    lines.push("END:VALARM");
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}
+$("#icsBtn").addEventListener("click", () => {
+  const pend = store.tasks.filter(t => t.status !== "done");
+  if (!pend.length) { alert("Nenhum recontato pendente para exportar."); return; }
+  download("recontatos-elton.ics", buildIcs(), "text/calendar");
+});
+function download(filename, text, mime) {
+  const blob = new Blob([text], { type: (mime || "text/plain") + ";charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* init */
+switchTab("agenda");
+</script>
+</body>
+</html>
